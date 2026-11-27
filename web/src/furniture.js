@@ -265,6 +265,10 @@ export function createFurnitureMaterials() {
 	m.frameBlack = new THREE.MeshStandardMaterial( { color: 0x141416, roughness: 0.5, metalness: 0.3 } );
 	m.art = [ 11, 12, 13, 14, 15 ].map( ( sd ) => new THREE.MeshStandardMaterial( { map: artTex( sd ), roughness: 0.85 } ) );
 	m.blind = new THREE.MeshStandardMaterial( { color: 0xf1f1ef, roughness: 0.5 } );
+	m.drape = new THREE.MeshStandardMaterial( { color: 0x8f8a82, roughness: 1, side: THREE.DoubleSide } ); // kulrang-bej zig'ir parda
+	m.steel = new THREE.MeshStandardMaterial( { color: 0xb9bcbf, roughness: 0.28, metalness: 1 } );
+	m.greyFront = new THREE.MeshStandardMaterial( { color: 0x6e6f71, roughness: 0.55 } );
+	m.sofa = new THREE.MeshStandardMaterial( { color: 0x6a6c70, roughness: 0.95 } );
 	return m;
 
 }
@@ -376,6 +380,45 @@ function vaseFlowers( b, M, m ) {
 		b.add( M.flower, new THREE.SphereGeometry( 0.032, 10, 8 ).translate( top.x, top.y, top.z ), m.clone() );
 
 	}
+
+}
+
+// yig'ilgan parda: buklamalari bilan, shiftdagi relsdan polgacha (mahalliy: x — kenglik, +z — xona tomoni)
+function drape( b, M, m, w, h, seed = 1 ) {
+
+	const R = rng( seed );
+	const g = new THREE.PlaneGeometry( w, h, 36, 6 );
+	const p = g.attributes.position;
+	const f = 7 + Math.floor( R() * 2 );
+	for ( let i = 0; i < p.count; i ++ ) {
+
+		const x = p.getX( i ), y = p.getY( i );
+		const t = ( x / w + 0.5 ) * f * Math.PI * 2;
+		p.setZ( i, Math.sin( t ) * 0.045 + Math.sin( t * 0.5 + y ) * 0.008 + ( y < - h / 2 + 0.05 ? 0.01 : 0 ) );
+
+	}
+
+	g.computeVertexNormals();
+	g.translate( 0, h / 2, 0.05 );
+	b.add( M.drape, g, m.clone() );
+
+}
+
+function sofa( b, M, m, len = 2.2 ) {
+
+	const hw = len / 2;
+	for ( const x of [ - hw + 0.08, hw - 0.08 ] ) for ( const z of [ - 0.33, 0.33 ] ) b.add( M.black, box( x - 0.02, x + 0.02, 0, 0.12, z - 0.02, z + 0.02 ), m.clone() );
+	b.add( M.sofa, new RoundedBoxGeometry( len, 0.24, 0.86, 3, 0.04 ).translate( 0, 0.24, 0 ), m.clone() );
+	const n = len > 1.8 ? 3 : 2;
+	for ( let i = 0; i < n; i ++ ) {
+
+		const cw = ( len - 0.3 ) / n, x = - hw + 0.15 + cw * ( i + 0.5 );
+		b.add( M.sofa, new RoundedBoxGeometry( cw - 0.02, 0.14, 0.62, 4, 0.05 ).translate( x, 0.43, 0.08 ), m.clone() );
+		b.add( M.sofa, new RoundedBoxGeometry( cw - 0.02, 0.42, 0.2, 4, 0.07 ).rotateX( - 0.12 ).translate( x, 0.62, - 0.3 ), m.clone() );
+
+	}
+
+	for ( const s2 of [ - 1, 1 ] ) b.add( M.sofa, new RoundedBoxGeometry( 0.15, 0.36, 0.86, 3, 0.05 ).translate( s2 * ( hw - 0.075 ), 0.48, 0 ), m.clone() );
 
 }
 
@@ -556,6 +599,16 @@ export function buildFurniture1( M ) {
 	b.add( M.brass, new THREE.CylinderGeometry( 0.06, 0.06, 0.01, 24 ).translate( cx0 + 0.21, 1.105, cz1 - 0.5 ) ); // qo'ng'iroqcha
 	b.add( M.brass, new THREE.SphereGeometry( 0.045, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2 ).translate( cx0 + 0.21, 1.11, cz1 - 0.5 ) );
 
+	// ---- IT showroom namoyish stoli (g'arbiy kirishlar oralig'ida, o'tish yo'lidan chetda) ----
+	const sx = 1.85, sz = 5.1;
+	b.add( M.white, box( sx - 0.8, sx + 0.8, 0.86, 0.9, sz - 0.4, sz + 0.4 ) );
+	b.add( M.walnut, box( sx - 0.72, sx + 0.72, 0, 0.86, sz - 0.32, sz + 0.32 ) );
+	b.add( M.brass, box( sx - 0.73, sx + 0.73, 0.04, 0.055, sz - 0.33, sz + 0.33 ) );
+	laptop( b, S, M, P( sx - 0.4, sz, Math.PI / 2 + 0.2, 0.9 ), M.scrCode[ 1 ] );
+	laptop( b, S, M, P( sx + 0.35, sz + 0.05, Math.PI / 2 - 0.15, 0.9 ), M.scrCrm[ 1 ] );
+	b.add( M.screenOff, new RoundedBoxGeometry( 0.17, 0.008, 0.25, 2, 0.006 ).rotateY( 0.3 ).translate( sx - 0.02, 0.904, sz - 0.2 ) ); // planshet
+	phone( b, M, P( sx + 0.02, sz + 0.24, 0.5, 0.9 ) );
+
 	const g = new THREE.Group();
 	g.name = 'furniture-1';
 	g.add( b.build( { name: 'furn1' } ), S.build( { name: 'furn1-screens', uv: false, castShadow: false } ), T.build( { name: 'furn1-rug', castShadow: false } ), logoMesh );
@@ -712,6 +765,53 @@ export function buildFurniture2( M, Y2 ) {
 	artwork( b, S, M, P( 16.01, 12.2, Math.PI / 2, Y2 + 1.75 ), M.art[ 2 ], 0.9, 1.15 );
 	artwork( b, S, M, P( 16.01, 14.4, Math.PI / 2, Y2 + 1.75 ), M.art[ 3 ], 0.9, 1.15 );
 	artwork( b, S, M, P( 23.35 - 0.01, 12.0, - Math.PI / 2, Y2 + 1.75 ), M.art[ 4 ], 1.4, 0.95 );
+
+	// ---- pardalar: 2-qavat oynalari yonlarida yig'ilgan holda + qora rels ----
+	const TOPc = Y2 + 4.0, dh = 4.0 - 0.09;
+	const railX = ( x0, x1, z ) => b.add( M.black, box( x0, x1, TOPc - 0.05, TOPc - 0.03, z - 0.012, z + 0.012 ) );
+	const railZ = ( z0, z1, x ) => b.add( M.black, box( x - 0.012, x + 0.012, TOPc - 0.05, TOPc - 0.03, z0, z1 ) );
+	// shimoliy oynalar (z = 0): ofis, zal, qanot
+	let dseed = 20;
+	for ( const [ x0, x1 ] of [ [ 0.78, 6.45 ], [ 7.9, 15.35 ], [ 15.97, 23.18 ] ] ) {
+
+		railX( x0, x1, 0.24 );
+		drape( b, M, P( x0 + 0.24, 0.2, 0, Y2 + 0.02 ), 0.44, dh, dseed ++ );
+		drape( b, M, P( x1 - 0.24, 0.2, 0, Y2 + 0.02 ), 0.44, dh, dseed ++ );
+
+	}
+
+	// ofisning g'arbiy oynasi (x = 0)
+	railZ( 0.55, 2.55, 0.24 );
+	drape( b, M, P( 0.2, 0.8, Math.PI / 2, Y2 + 0.02 ), 0.4, dh, dseed ++ );
+	drape( b, M, P( 0.2, 2.32, Math.PI / 2, Y2 + 0.02 ), 0.4, dh, dseed ++ );
+
+	// ---- oshxona burchagi (qanot, sharqiy devor, pilyastrlar orasida): qahva mashinasi, rakovina, choynak ----
+	const kx = 23.2, k0 = 1.1, k1 = 3.5;
+	b.add( M.greyFront, box( kx - 0.6, kx, 0.1 + Y2, 0.86 + Y2, k0, k1 ) );
+	b.add( M.black, box( kx - 0.56, kx, Y2, Y2 + 0.1, k0, k1 ) );
+	for ( let z = k0 + 0.6; z < k1 - 0.1; z += 0.6 ) b.add( M.matteBlack, box( kx - 0.602, kx - 0.6, Y2 + 0.12, Y2 + 0.85, z - 0.002, z + 0.002 ) );
+	b.add( M.white, box( kx - 0.63, kx, Y2 + 0.86, Y2 + 0.9, k0, k1 ) );
+	b.add( M.steel, box( kx - 0.5, kx - 0.12, Y2 + 0.885, Y2 + 0.902, k0 + 0.25, k0 + 0.75 ) ); // rakovina
+	b.add( M.steel, beam( V( kx - 0.08, Y2 + 0.9, k0 + 0.5 ), V( kx - 0.08, Y2 + 1.2, k0 + 0.5 ), 0.012, 0.012, true, 8 ) );
+	b.add( M.steel, beam( V( kx - 0.08, Y2 + 1.2, k0 + 0.5 ), V( kx - 0.28, Y2 + 1.16, k0 + 0.5 ), 0.01, 0.01, true, 8 ) );
+	b.add( M.matteBlack, new RoundedBoxGeometry( 0.3, 0.38, 0.4, 3, 0.03 ).translate( kx - 0.3, Y2 + 1.09, k0 + 1.45 ) ); // qahva mashinasi
+	b.add( M.steel, box( kx - 0.46, kx - 0.44, Y2 + 0.98, Y2 + 1.2, k0 + 1.38, k0 + 1.52 ) );
+	b.add( M.steel, new THREE.CylinderGeometry( 0.07, 0.08, 0.2, 18 ).translate( kx - 0.32, Y2 + 1.0, k0 + 2.05 ) ); // choynak
+	for ( let k = 0; k < 4; k ++ ) mug( b, M, P( kx - 0.25, k0 + 1.0 + k * 0.1, 0, Y2 + 0.9 ), 0 );
+	b.add( M.walnut, box( kx - 0.3, kx, Y2 + 1.55, Y2 + 1.59, k0, k1 ) ); // ochiq javon
+	for ( let k = 0; k < 6; k ++ ) b.add( M.ceramic, new THREE.CylinderGeometry( 0.05, 0.04, 0.12, 14 ).translate( kx - 0.15, Y2 + 1.65, k0 + 0.3 + k * 0.32 ) );
+
+	// ---- norasmiy suhbat joyi (zal, shimoliy oyna oldida): divan, past stol, gilam, torsher ----
+	const lx = 11.6, lz = 2.6;
+	T.add( M.rug, box( lx - 1.6, lx + 1.6, Y2 + 0.002, Y2 + 0.012, lz - 1.5, lz + 0.9 ) );
+	sofa( b, M, P( lx, lz + 0.35, Math.PI ), 2.3 );
+	b.add( M.walnut, box( lx - 0.6, lx + 0.6, Y2 + 0.36, Y2 + 0.4, lz - 0.95, lz - 0.45 ) );
+	for ( const x of [ lx - 0.55, lx + 0.51 ] ) for ( const z of [ lz - 0.9, lz - 0.54 ] ) b.add( M.black, box( x, x + 0.04, Y2, Y2 + 0.36, z, z + 0.04 ) );
+	notebook( b, M, P( lx - 0.2, lz - 0.7, 0.3, Y2 + 0.4 ), 2 );
+	deskPlant( b, M, P( lx + 0.3, lz - 0.72, 0, Y2 + 0.4 ), 55 );
+	b.add( M.black, new THREE.CylinderGeometry( 0.14, 0.16, 0.02, 24 ).translate( lx + 1.45, Y2 + 0.01, lz + 0.4 ) ); // torsher
+	b.add( M.black, beam( V( lx + 1.45, Y2 + 0.02, lz + 0.4 ), V( lx + 1.45, Y2 + 1.55, lz + 0.4 ), 0.012, 0.012, true, 8 ) );
+	b.add( M.paper, new THREE.CylinderGeometry( 0.17, 0.2, 0.28, 24, 1, true ).translate( lx + 1.45, Y2 + 1.6, lz + 0.4 ) );
 
 	const g = new THREE.Group();
 	g.name = 'furniture-2';

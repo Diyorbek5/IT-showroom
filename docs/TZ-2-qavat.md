@@ -145,3 +145,11 @@
 - Mayda buyumlar: stollarda kruzhkalar, bloknot va ruchkalar, noutbuklar, quloqchinlar, telefonlar, kichik o'simliklar, hujjatlar; peshtaxtada gul va qo'ng'iroqcha; majlis stolida suv shishalari.
 - Devorlarda ramkali abstrakt kartinalar (dasturchilar ustida, majlislar zalida); 2-qavat oynalari tepasida rulonli jalyuzi kassetalari.
 - Rang/yorqinlik: 2-qavat uchun oq balans; direktor xonasida yog'och va daraxtlardan qaytgan iliq-yashil tus neytrallashtirilgan.
+
+## 17. Joylashuv va dizayn (arxitektor nigohi bilan)
+- Yashil tus manbai topildi: GI va akslar hisoblanayotganda fon rasmidagi to'q yashil yer (park) probe'larga tushardi — endi hisob paytida yashiriladi. Oq balans qayta sozlandi (1- va 2-qavat, ofis).
+- Pardalar: 2-qavat shimoliy oynalari (ofis, zal, qanot) va ofisning g'arbiy oynasi yonlarida yig'ilgan holda, kulrang-bej zig'ir, qora shift relsi.
+- Oshxona burchagi (qanot, sharqiy devor, pilyastrlar orasida): kulrang fasadli shkaf, oq tosh ustki qism, rakovina, qahva mashinasi, choynak, kruzhkalar, yong'oq ochiq javon.
+- Norasmiy suhbat joyi (zal, shimoliy oyna oldida): kulrang divan, yong'oq past stol, gilam, torsher.
+- 1-qavat: g'arbiy kirishlar oralig'ida IT showroom namoyish stoli (noutbuklar, planshet, telefon), o'tish yo'lidan chetda.
+- O'lchamlar sayt ochilganda ko'rinmaydi ("O'lchamlar" tugmasi bilan yoqiladi).

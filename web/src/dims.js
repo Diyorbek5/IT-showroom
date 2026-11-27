@@ -114,7 +114,7 @@ export function buildDimensions() {
 
 	return {
 		scene,
-		visible: true,
+		visible: false, // sayt ochilganda o'lchamlar ko'rinmaydi — "O'lchamlar" tugmasi bilan yoqiladi
 		show( floor ) {
 
 			for ( const f of [ 1, 2 ] ) groups[ f ].visible = this.visible && f === floor;

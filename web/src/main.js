@@ -38,7 +38,7 @@ const params = {
 	sunScale: 0.02,
 	sunScaleOut: 0.5, // rasmlar bulutli/yumshoq yorug'likda olingan — quyosh soyalari kuchsiz
 	skyIntensity: 1,
-	exposure: 1.6,
+	exposure: 1.85,
 	exposure2: 1.9, // 2-qavat: qora shift, kamroq qaytgan yorug'lik — fotograflar kabi ekspozitsiya oshiriladi
 	exposureOut: 0.85, // tashqaridan (maket) ko'rinish
 	panel: 0.9,
@@ -206,6 +206,8 @@ async function main() {
 		before: () => {
 
 			skyObjs.sun.intensity = sky.sunLum * params.sunScale; // GI har doim ichki (yumshoq) yorug'lik bilan
+			// GI'ga fon rasmidagi to'q yashil yer (park) tushmasin — u devorlarga yashil tus berardi
+			skyObjs.ground.visible = skyObjs.ground2.visible = false;
 			reflection.uniforms.reflStrength.value = reflection2.uniforms.reflStrength.value = 0;
 			hdrBackground( true );
 			params.areaLights = true;
@@ -227,6 +229,7 @@ async function main() {
 	await frame();
 	reflection.uniforms.reflStrength.value = reflection2.uniforms.reflStrength.value = 0;
 	hdrBackground( true );
+	skyObjs.ground.visible = skyObjs.ground2.visible = false;
 	const envSize = LITE ? 64 : 128;
 	const p1 = new THREE.Vector3( 3.6, 1.5, 5.0 ), p2 = new THREE.Vector3( 11.0, Y2 + 1.7, 3.2 );
 	if ( LITE ) {
@@ -282,9 +285,9 @@ async function main() {
 
 	// ---------- Post-processing ----------
 	let composer = null, n8 = null, bloom = null, renderPass = null, wbPass = null;
-	const WB1 = new THREE.Vector3( 1.36, 1.38, 1.72 ), WB0 = new THREE.Vector3( 1, 1, 1 );
+	const WB1 = new THREE.Vector3( 1.36, 1.37, 1.5 ), WB0 = new THREE.Vector3( 1, 1, 1 );
 	// 2-qavat: zal neytral-yorqin; direktor xonasi (ofis) — yog'och mebel va daraxtlardan qaytgan iliq-yashil tusni neytrallash
-	const WB2 = new THREE.Vector3( 1.06, 1.07, 1.13 ), WB2office = new THREE.Vector3( 1.5, 1.55, 1.95 );
+	const WB2 = new THREE.Vector3( 1.06, 1.07, 1.13 ), WB2office = new THREE.Vector3( 1.3, 1.31, 1.36 );
 	const wbTarget = new THREE.Vector3();
 	if ( ! LITE ) {
 
@@ -415,7 +418,7 @@ async function main() {
 				[ 3.78, 6.8, 5.18, 5.3 ], [ 3.78, 3.9, 5.3, 8.75 ],
 				[ 0, 1.4, 1.78, 3.8 ],
 				// jihozlar
-				[ 18.0, 21.4, 8.0, 15.2 ], [ 7.9, 13.7, 5.5, 8.4 ], [ 1.9, 3.7, 0.7, 3.0 ], [ 1.7, 3.3, 3.45, 3.86 ], [ 18.3, 21.1, 16.5, 17.01 ],
+				[ 18.0, 21.4, 8.0, 15.2 ], [ 7.9, 13.7, 5.5, 8.4 ], [ 1.9, 3.7, 0.7, 3.0 ], [ 1.7, 3.3, 3.45, 3.86 ], [ 18.3, 21.1, 16.5, 17.01 ], [ 22.5, 23.35, 1.1, 3.5 ], [ 10.2, 13.2, 1.6, 3.5 ],
 			],
 		},
 	};
