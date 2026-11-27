@@ -404,21 +404,23 @@ function drape( b, M, m, w, h, seed = 1 ) {
 
 }
 
-function sofa( b, M, m, len = 2.2 ) {
+function sofa( b, M, m, len = 2.2, mat = null ) {
+
+	const SM = mat || M.sofa;
 
 	const hw = len / 2;
 	for ( const x of [ - hw + 0.08, hw - 0.08 ] ) for ( const z of [ - 0.33, 0.33 ] ) b.add( M.black, box( x - 0.02, x + 0.02, 0, 0.12, z - 0.02, z + 0.02 ), m.clone() );
-	b.add( M.sofa, new RoundedBoxGeometry( len, 0.24, 0.86, 3, 0.04 ).translate( 0, 0.24, 0 ), m.clone() );
+	b.add( SM, new RoundedBoxGeometry( len, 0.24, 0.86, 3, 0.04 ).translate( 0, 0.24, 0 ), m.clone() );
 	const n = len > 1.8 ? 3 : 2;
 	for ( let i = 0; i < n; i ++ ) {
 
 		const cw = ( len - 0.3 ) / n, x = - hw + 0.15 + cw * ( i + 0.5 );
-		b.add( M.sofa, new RoundedBoxGeometry( cw - 0.02, 0.14, 0.62, 4, 0.05 ).translate( x, 0.43, 0.08 ), m.clone() );
-		b.add( M.sofa, new RoundedBoxGeometry( cw - 0.02, 0.42, 0.2, 4, 0.07 ).rotateX( - 0.12 ).translate( x, 0.62, - 0.3 ), m.clone() );
+		b.add( SM, new RoundedBoxGeometry( cw - 0.02, 0.14, 0.62, 4, 0.05 ).translate( x, 0.43, 0.08 ), m.clone() );
+		b.add( SM, new RoundedBoxGeometry( cw - 0.02, 0.42, 0.2, 4, 0.07 ).rotateX( - 0.12 ).translate( x, 0.62, - 0.3 ), m.clone() );
 
 	}
 
-	for ( const s2 of [ - 1, 1 ] ) b.add( M.sofa, new RoundedBoxGeometry( 0.15, 0.36, 0.86, 3, 0.05 ).translate( s2 * ( hw - 0.075 ), 0.48, 0 ), m.clone() );
+	for ( const s2 of [ - 1, 1 ] ) b.add( SM, new RoundedBoxGeometry( 0.15, 0.36, 0.86, 3, 0.05 ).translate( s2 * ( hw - 0.075 ), 0.48, 0 ), m.clone() );
 
 }
 
@@ -725,8 +727,14 @@ export function buildFurniture2( M, Y2 ) {
 	b.add( M.brass, beam( V( ox + 0.1, Y2 + 0.79, oz - 0.75 ), V( ox + 0.1, Y2 + 1.12, oz - 0.75 ), 0.008, 0.008, true, 6 ) );
 	b.add( M.white, new THREE.CylinderGeometry( 0.06, 0.1, 0.12, 20, 1, true ).translate( ox + 0.1, Y2 + 1.15, oz - 0.75 ) ); // stol chirog'i
 	execChair( b, M, P( ox - 0.95, oz, Math.PI / 2 ) );
-	loungeChair( b, M, P( ox + 1.25, oz - 0.45, - Math.PI / 2 ) );
-	loungeChair( b, M, P( ox + 1.25, oz + 0.45, - Math.PI / 2 ) );
+	loungeChair( b, M, P( ox + 1.25, oz - 0.2, - Math.PI / 2 ) );
+	loungeChair( b, M, P( ox + 1.25, oz + 0.6, - Math.PI / 2 ) );
+	// divan: shimoliy oyna oldida, xonaga qaragan (konyak charm — kreslolar bilan bir xil), yonida kichik stolcha
+	sofa( b, M, P( 5.25, 0.64, 0 ), 1.7, M.cognac );
+	b.add( M.walnut, new THREE.CylinderGeometry( 0.2, 0.2, 0.03, 28 ).translate( 4.12, Y2 + 0.5, 0.55 ) );
+	b.add( M.brass, beam( V( 4.12, Y2, 0.55 ), V( 4.12, Y2 + 0.49, 0.55 ), 0.015, 0.015, true, 8 ) );
+	b.add( M.brass, new THREE.CylinderGeometry( 0.14, 0.14, 0.012, 24 ).translate( 4.12, Y2 + 0.006, 0.55 ) );
+	deskPlant( b, M, P( 4.12, 0.55, 0, Y2 + 0.515 ), 66 );
 	// TV: sharqiy devorda (eshik yonida) — direktorga qaragan
 	const tvx = 6.5 - 0.04;
 	b.add( M.matteBlack, box( tvx - 0.035, tvx, Y2 + 1.25, Y2 + 2.1, 0.32, 1.82 ) );

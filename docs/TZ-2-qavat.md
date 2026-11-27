@@ -153,3 +153,4 @@
 - Norasmiy suhbat joyi (zal, shimoliy oyna oldida): kulrang divan, yong'oq past stol, gilam, torsher.
 - 1-qavat: g'arbiy kirishlar oralig'ida IT showroom namoyish stoli (noutbuklar, planshet, telefon), o'tish yo'lidan chetda.
 - O'lchamlar sayt ochilganda ko'rinmaydi ("O'lchamlar" tugmasi bilan yoqiladi).
+- Direktor xonasi: shimoliy oyna oldida konyak charm divan (1.7 m), yonida yong'oq-latun stolcha va kichik o'simlik; mehmon kreslolari biroz janubga surildi.
