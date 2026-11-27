@@ -679,7 +679,19 @@ export function buildFurniture2( M, Y2 ) {
 	S.add( M.scrTv, new THREE.PlaneGeometry( 2.24, 1.24 ).rotateY( Math.PI ).translate( 19.7, Y2 + 1.85, tvz - 0.036 ) );
 	b.add( M.walnut, box( 18.3, 21.1, Y2 + 0.12, Y2 + 0.56, 16.55, 17.0 ) );
 	b.add( M.black, box( 18.3, 21.1, Y2, Y2 + 0.12, 16.6, 16.95 ) );
-	plant( b, M, P( 16.6, 16.4, 0 ), 1.6, 5 );
+	plant( b, M, P( 17.0, 16.4, 0 ), 1.6, 5 );
+	// majlislar zali pardalari (derazasiz zal — TV devori va sharqiy devorni ramkalovchi dekorativ/akustik pardalar, yig'ilgan)
+	{
+
+		const TOPm = Y2 + 4.0, dhm = 4.0 - 0.09;
+		b.add( M.black, box( 16.02, 23.33, TOPm - 0.05, TOPm - 0.03, 17.01 - 0.244, 17.01 - 0.22 ) );
+		drape( b, M, P( 16.27, 17.01 - 0.2, Math.PI, Y2 + 0.02 ), 0.44, dhm, 61 );
+		drape( b, M, P( 23.1, 17.01 - 0.2, Math.PI, Y2 + 0.02 ), 0.44, dhm, 62 );
+		b.add( M.black, box( 23.35 - 0.244, 23.35 - 0.22, TOPm - 0.05, TOPm - 0.03, 9.97, 14.93 ) );
+		drape( b, M, P( 23.35 - 0.2, 10.22, - Math.PI / 2, Y2 + 0.02 ), 0.44, dhm, 63 );
+		drape( b, M, P( 23.35 - 0.2, 14.68, - Math.PI / 2, Y2 + 0.02 ), 0.44, dhm, 64 );
+
+	}
 	plant( b, M, P( 22.9, 9.6, 0 ), 1.4, 6 );
 
 	// ---- dasturchilar joylari (zina chiqishi yonida, chap blok janubi): 2 qator × 4 o'rin ----
