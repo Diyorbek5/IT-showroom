@@ -265,7 +265,7 @@ export function createFurnitureMaterials() {
 	m.frameBlack = new THREE.MeshStandardMaterial( { color: 0x141416, roughness: 0.5, metalness: 0.3 } );
 	m.art = [ 11, 12, 13, 14, 15 ].map( ( sd ) => new THREE.MeshStandardMaterial( { map: artTex( sd ), roughness: 0.85 } ) );
 	m.blind = new THREE.MeshStandardMaterial( { color: 0xf1f1ef, roughness: 0.5 } );
-	m.drape = new THREE.MeshStandardMaterial( { color: 0x8f8a82, roughness: 1, side: THREE.DoubleSide } ); // kulrang-bej zig'ir parda
+	m.drape = new THREE.MeshStandardMaterial( { color: 0xc9cac8, roughness: 1, side: THREE.DoubleSide } ); // och kulrang zig'ir parda
 	m.steel = new THREE.MeshStandardMaterial( { color: 0xb9bcbf, roughness: 0.28, metalness: 1 } );
 	m.greyFront = new THREE.MeshStandardMaterial( { color: 0x6e6f71, roughness: 0.55 } );
 	m.sofa = new THREE.MeshStandardMaterial( { color: 0x6a6c70, roughness: 0.95 } );
