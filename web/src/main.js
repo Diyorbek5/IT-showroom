@@ -283,6 +283,9 @@ async function main() {
 	// ---------- Post-processing ----------
 	let composer = null, n8 = null, bloom = null, renderPass = null, wbPass = null;
 	const WB1 = new THREE.Vector3( 1.36, 1.38, 1.72 ), WB0 = new THREE.Vector3( 1, 1, 1 );
+	// 2-qavat: zal neytral-yorqin; direktor xonasi (ofis) — yog'och mebel va daraxtlardan qaytgan iliq-yashil tusni neytrallash
+	const WB2 = new THREE.Vector3( 1.06, 1.07, 1.13 ), WB2office = new THREE.Vector3( 1.5, 1.55, 1.95 );
+	const wbTarget = new THREE.Vector3();
 	if ( ! LITE ) {
 
 		composer = new EffectComposer( renderer, new THREE.WebGLRenderTarget( innerWidth * dpr, innerHeight * dpr, { type: THREE.HalfFloatType } ) );
@@ -728,10 +731,20 @@ async function main() {
 		}
 		if ( wbPass ) {
 
-			const g = ( ! outside && cp.y < H ) ? WB1 : WB0;
-			if ( ! wbPass.uniforms.gain.value.equals( g ) ) {
+			if ( outside ) wbTarget.copy( WB0 );
+			else if ( cp.y < H ) wbTarget.copy( WB1 );
+			else {
 
-				wbPass.uniforms.gain.value.copy( g );
+				// ofis ichida silliq o'tish (eshik/o'tish joyidan kirganda keskin almashmasin)
+				const wx = THREE.MathUtils.smoothstep( 6.9 - cp.x, 0, 0.6 ), wz = THREE.MathUtils.smoothstep( 4.15 - cp.z, 0, 0.5 );
+				wbTarget.copy( WB2 ).lerp( WB2office, wx * wz );
+
+			}
+
+			const gv = wbPass.uniforms.gain.value;
+			if ( gv.distanceTo( wbTarget ) > 0.002 ) {
+
+				gv.lerp( wbTarget, SHOT ? 1 : Math.min( 1, dt * 4 ) );
 				invalidate();
 
 			}

@@ -256,6 +256,15 @@ export function createFurnitureMaterials() {
 	m.scrCrm = [ 5, 6, 7 ].map( ( s ) => scr( screenTex( 'crm', s ), 0.45 ) );
 	m.scrTv = scr( screenTex( 'tv', 9 ), 0.7 );
 	m.scrTv.userData.sharedEnv = false;
+	// mayda buyumlar
+	m.paper = new THREE.MeshStandardMaterial( { color: 0xf5f4f0, roughness: 0.9 } );
+	m.cover = [ 0x1f2a3a, 0x7a2e2a, 0x2f4a3a, 0x222224 ].map( ( c ) => new THREE.MeshStandardMaterial( { color: c, roughness: 0.6 } ) );
+	m.alu = new THREE.MeshStandardMaterial( { color: 0xb8bbbf, roughness: 0.32, metalness: 0.85 } );
+	m.mug = [ 0xf2f0eb, 0x1e1e20, 0x2b4a6f, 0xc9a25a ].map( ( c ) => new THREE.MeshPhysicalMaterial( { color: c, roughness: 0.3, clearcoat: 0.6 } ) );
+	m.flower = new THREE.MeshStandardMaterial( { color: 0xf3e6ea, roughness: 0.6 } );
+	m.frameBlack = new THREE.MeshStandardMaterial( { color: 0x141416, roughness: 0.5, metalness: 0.3 } );
+	m.art = [ 11, 12, 13, 14, 15 ].map( ( sd ) => new THREE.MeshStandardMaterial( { map: artTex( sd ), roughness: 0.85 } ) );
+	m.blind = new THREE.MeshStandardMaterial( { color: 0xf1f1ef, roughness: 0.5 } );
 	return m;
 
 }
@@ -264,6 +273,109 @@ export function createFurnitureMaterials() {
 function place( x, y, z, rotY ) {
 
 	return new THREE.Matrix4().makeRotationY( rotY ).setPosition( x, y, z );
+
+}
+
+// zamonaviy abstrakt kartina (premium interyer uchun)
+function artTex( seed ) {
+
+	return canvasTex( 512, 640, ( g, w, h ) => {
+
+		const R = rng( seed );
+		const pal = [ [ '#e9e4da', '#c8a27a', '#2f3e46', '#8a5a44', '#d9c7a7' ], [ '#f1efe9', '#1d3557', '#457b9d', '#a8dadc', '#e63946' ], [ '#ece8e1', '#3a5a40', '#a3b18a', '#588157', '#dad7cd' ] ][ seed % 3 ];
+		g.fillStyle = pal[ 0 ]; g.fillRect( 0, 0, w, h );
+		for ( let i = 0; i < 7; i ++ ) {
+
+			g.fillStyle = pal[ 1 + Math.floor( R() * 4 ) ];
+			g.globalAlpha = 0.55 + R() * 0.45;
+			const kind = R();
+			g.beginPath();
+			if ( kind < 0.45 ) g.arc( R() * w, R() * h, 40 + R() * 160, 0, Math.PI * ( 1 + R() ) );
+			else g.rect( R() * w * 0.8, R() * h * 0.8, 60 + R() * 220, 30 + R() * 260 );
+			g.fill();
+
+		}
+
+		g.globalAlpha = 1;
+		g.strokeStyle = 'rgba(20,20,20,0.6)'; g.lineWidth = 3;
+		g.beginPath(); g.moveTo( R() * w, 0 ); g.bezierCurveTo( R() * w, h * 0.3, R() * w, h * 0.7, R() * w, h ); g.stroke();
+
+	}, { repeat: [ 1, 1 ] } );
+
+}
+
+// ramkali kartina: devor yuzasida (normal yo'nalishida); mat — tuval materiali
+function artwork( b, S, M, m, mat, w = 0.9, h = 1.1 ) {
+
+	b.add( M.frameBlack, box( - w / 2 - 0.03, w / 2 + 0.03, - h / 2 - 0.03, h / 2 + 0.03, 0, 0.035 ), m.clone() );
+	b.add( M.paper, box( - w / 2, w / 2, - h / 2, h / 2, 0.035, 0.037 ), m.clone() );
+	S.add( mat, new THREE.PlaneGeometry( w * 0.8, h * 0.8 ).translate( 0, 0, 0.038 ), m.clone() );
+
+}
+
+function mug( b, M, m, k = 0 ) {
+
+	b.add( M.mug[ k % M.mug.length ], new THREE.CylinderGeometry( 0.04, 0.036, 0.095, 18, 1, false ).translate( 0, 0.0475, 0 ), m.clone() );
+	b.add( M.mug[ k % M.mug.length ], new THREE.TorusGeometry( 0.025, 0.007, 6, 14, Math.PI ).rotateZ( - Math.PI / 2 ).translate( 0.04, 0.05, 0 ), m.clone() );
+	b.add( M.soil, new THREE.CircleGeometry( 0.035, 16 ).rotateX( - Math.PI / 2 ).translate( 0, 0.085, 0 ), m.clone() ); // qahva
+
+}
+
+function notebook( b, M, m, k = 0 ) {
+
+	b.add( M.cover[ k % M.cover.length ], box( - 0.105, 0.105, 0, 0.014, - 0.148, 0.148 ), m.clone() );
+	b.add( M.paper, box( - 0.1, 0.104, 0.002, 0.012, - 0.144, 0.144 ), m.clone() );
+	b.add( M.brass, new THREE.CylinderGeometry( 0.004, 0.004, 0.14, 6 ).rotateZ( Math.PI / 2 ).rotateY( 0.4 ).translate( 0.03, 0.019, 0.02 ), m.clone() ); // ruchka
+
+}
+
+function laptop( b, S, M, m, scr ) {
+
+	b.add( M.alu, new RoundedBoxGeometry( 0.32, 0.016, 0.22, 2, 0.005 ).translate( 0, 0.008, 0 ), m.clone() );
+	b.add( M.matteBlack, box( - 0.13, 0.13, 0.016, 0.017, - 0.08, 0.04 ), m.clone() ); // klaviatura
+	const lid = new THREE.Matrix4().makeTranslation( 0, 0.016, - 0.11 ).multiply( new THREE.Matrix4().makeRotationX( - 0.32 ) );
+	b.add( M.alu, new RoundedBoxGeometry( 0.32, 0.21, 0.008, 2, 0.004 ).translate( 0, 0.105, - 0.004 ), m.clone().multiply( lid ) );
+	S.add( scr, new THREE.PlaneGeometry( 0.29, 0.18 ).translate( 0, 0.105, 0.001 ), m.clone().multiply( lid ) );
+
+}
+
+function headphones( b, M, m ) {
+
+	b.add( M.matteBlack, new THREE.TorusGeometry( 0.085, 0.012, 8, 20, Math.PI ).rotateY( Math.PI / 2 ).rotateZ( Math.PI / 2 ).translate( 0, 0.03, 0 ), m.clone() );
+	for ( const s of [ - 1, 1 ] ) b.add( M.leather, new THREE.CylinderGeometry( 0.045, 0.045, 0.035, 16 ).translate( s * 0.085, 0.02, 0 ), m.clone() );
+
+}
+
+function phone( b, M, m ) {
+
+	b.add( M.screenOff, new RoundedBoxGeometry( 0.075, 0.009, 0.155, 2, 0.004 ).translate( 0, 0.0045, 0 ), m.clone() );
+
+}
+
+function deskPlant( b, M, m, seed ) {
+
+	const R = rng( seed );
+	b.add( M.ceramic, new THREE.CylinderGeometry( 0.055, 0.045, 0.09, 16 ).translate( 0, 0.045, 0 ), m.clone() );
+	for ( let i = 0; i < 9; i ++ ) {
+
+		const a = R() * Math.PI * 2;
+		b.add( i % 2 ? M.plant : M.plant2, new THREE.SphereGeometry( 1, 8, 6 ).scale( 0.025, 0.008, 0.07 ).rotateX( - 0.9 ).rotateY( a ).translate( Math.cos( a ) * 0.03, 0.13 + R() * 0.05, Math.sin( a ) * 0.03 ), m.clone() );
+
+	}
+
+}
+
+function vaseFlowers( b, M, m ) {
+
+	b.add( M.glass, new THREE.CylinderGeometry( 0.045, 0.035, 0.2, 18, 1, true ).translate( 0, 0.1, 0 ), m.clone() );
+	const R = rng( 77 );
+	for ( let i = 0; i < 7; i ++ ) {
+
+		const top = V( ( R() - 0.5 ) * 0.12, 0.3 + R() * 0.12, ( R() - 0.5 ) * 0.12 );
+		b.add( M.plant2, beam( V( 0, 0.02, 0 ), top, 0.003, 0.003, true, 4 ), m.clone() );
+		b.add( M.flower, new THREE.SphereGeometry( 0.032, 10, 8 ).translate( top.x, top.y, top.z ), m.clone() );
+
+	}
 
 }
 
@@ -432,6 +544,18 @@ export function buildFurniture1( M ) {
 	plant( b, M, P( 6.75, 5.4, 0 ), 1.3, 3 );
 	plant( b, M, P( 0.6, 8.3, 0 ), 1.6, 4 );
 
+	// ---- mayda buyumlar: operatorlar stolida telefon, bloknot, kruzhka; peshtaxtada gul ----
+	seats.forEach( ( z, i ) => {
+
+		phone( b, M, P( cx0 + 0.85, z + 0.3, 0.2, 0.75 ) );
+		notebook( b, M, P( cx0 + 0.8, z - 0.3, - 0.15, 0.75 ), i );
+		mug( b, M, P( cx0 + 1.02, z + 0.12, 0.8, 0.75 ), i );
+
+	} );
+	vaseFlowers( b, M, P( cx0 + 0.21, cz0 + 0.35, 0, 1.1 ) );
+	b.add( M.brass, new THREE.CylinderGeometry( 0.06, 0.06, 0.01, 24 ).translate( cx0 + 0.21, 1.105, cz1 - 0.5 ) ); // qo'ng'iroqcha
+	b.add( M.brass, new THREE.SphereGeometry( 0.045, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2 ).translate( cx0 + 0.21, 1.11, cz1 - 0.5 ) );
+
 	const g = new THREE.Group();
 	g.name = 'furniture-1';
 	g.add( b.build( { name: 'furn1' } ), S.build( { name: 'furn1-screens', uv: false, castShadow: false } ), T.build( { name: 'furn1-rug', castShadow: false } ), logoMesh );
@@ -549,6 +673,45 @@ export function buildFurniture2( M, Y2 ) {
 	libSign.geometry.rotateY( Math.PI ); // yuz shimolga (xonaga)
 	libSign.geometry.translate( 2 * ( sx0 + sx1 ) / 2, 0, 2 * ( sz - 0.03 ) );
 	plant( b, M, P( 1.05, 0.95, 0 ), 1.5, 9 );
+
+	// ---- mayda buyumlar ----
+	const Rr = rng( 91 );
+	// dasturchilar: kruzhka, bloknot, quloqchin, kichik o'simlik
+	for ( let i = 0; i < 4; i ++ ) {
+
+		const xc = dx0 + i * dw + dw / 2;
+		for ( const side of [ - 1, 1 ] ) {
+
+			const zz = dzM + side * 0.12 + side * 0.42;
+			mug( b, M, P( xc + 0.5, zz - side * 0.05, Rr() * 6, Y2 + 0.75 ), i + ( side > 0 ? 2 : 0 ) );
+			if ( Rr() < 0.7 ) notebook( b, M, P( xc - 0.5, zz, 0.2 * side, Y2 + 0.75 ), i + 1 );
+			if ( Rr() < 0.45 ) headphones( b, M, P( xc - 0.48, zz - side * 0.2, 0.3, Y2 + 0.765 ) );
+			if ( Rr() < 0.3 ) deskPlant( b, M, P( xc + 0.55, zz - side * 0.28, 0, Y2 + 0.75 ), i * 7 + side );
+
+		}
+
+	}
+
+	// majlis stoli: suv shishalari, boshida noutbuk
+	for ( const z of [ tz0 + 1.1, ( tz0 + tz1 ) / 2, tz1 - 1.1 ] ) for ( const dx of [ - 0.06, 0.06 ] ) {
+
+		b.add( M.water, new THREE.CylinderGeometry( 0.032, 0.032, 0.2, 14 ).translate( 19.7 + dx, Y2 + 0.865, z ) );
+		b.add( M.cap, new THREE.CylinderGeometry( 0.014, 0.014, 0.025, 10 ).translate( 19.7 + dx, Y2 + 0.98, z ) );
+
+	}
+
+	laptop( b, S, M, P( 19.7, tz0 + 0.3, Math.PI, Y2 + 0.76 ), M.scrCrm[ 0 ] );
+	// direktor stoli: noutbuk, hujjatlar, telefon, kitoblar
+	laptop( b, S, M, P( ox - 0.05, oz - 0.35, - Math.PI / 2 + 0.15, Y2 + 0.77 ), M.scrCode[ 0 ] );
+	for ( let k = 0; k < 3; k ++ ) b.add( M.paper, box( ox + 0.1, ox + 0.31, Y2 + 0.77 + k * 0.004, Y2 + 0.773 + k * 0.004, oz + 0.62, oz + 0.92 ).rotateY( 0 ) );
+	phone( b, M, P( ox + 0.25, oz + 0.3, 0.4, Y2 + 0.77 ) );
+	for ( let k = 0; k < 3; k ++ ) b.add( M.cover[ k ], box( ox - 0.38, ox - 0.12, Y2 + 0.77 + k * 0.035, Y2 + 0.802 + k * 0.035, oz + 0.62 - k * 0.01, oz + 0.82 + k * 0.01 ) );
+	// devordagi kartinalar: dasturchilar ustida (janubiy devor), majlislar zali (g'arbiy devor)
+	artwork( b, S, M, P( 9.9, 8.75 - 0.01, Math.PI, Y2 + 1.95 ), M.art[ 0 ], 1.0, 1.25 );
+	artwork( b, S, M, P( 12.3, 8.75 - 0.01, Math.PI, Y2 + 1.95 ), M.art[ 1 ], 1.0, 1.25 );
+	artwork( b, S, M, P( 16.01, 12.2, Math.PI / 2, Y2 + 1.75 ), M.art[ 2 ], 0.9, 1.15 );
+	artwork( b, S, M, P( 16.01, 14.4, Math.PI / 2, Y2 + 1.75 ), M.art[ 3 ], 0.9, 1.15 );
+	artwork( b, S, M, P( 23.35 - 0.01, 12.0, - Math.PI / 2, Y2 + 1.75 ), M.art[ 4 ], 1.4, 0.95 );
 
 	const g = new THREE.Group();
 	g.name = 'furniture-2';

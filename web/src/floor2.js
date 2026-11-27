@@ -175,6 +175,25 @@ export function buildFloor2( mats, m2 ) {
 
 	// ---------- Fasad oynalari ----------
 	for ( const run of GLAZING2 ) root.add( buildGlazingRun( run, { ...mats, ...m2 }, { y0: Y2, h: H2, transoms: TRANSOMS2, sash: run.sash } ) );
+	// Oynalar tepasida rulonli jalyuzi kassetalari (rasm 25: oq kassetalar, jalyuzi yig'ilgan)
+	{
+
+		const cb2 = new Batch();
+		for ( const run of GLAZING2 ) {
+
+			const ax = run.a[ 0 ], az = run.a[ 1 ], bx = run.b[ 0 ], bz = run.b[ 1 ];
+			const L = Math.hypot( bx - ax, bz - az ), nx = - ( bz - az ) / L, nz = ( bx - ax ) / L;
+			const g = new THREE.BoxGeometry( L - 0.06, 0.1, 0.09 );
+			const m = new THREE.Matrix4().makeRotationY( Math.atan2( - ( bz - az ), bx - ax ) ).setPosition( ( ax + bx ) / 2 + nx * 0.12, Y2 + H2 - 0.1, ( az + bz ) / 2 + nz * 0.12 );
+			cb2.add( m2.pvc, g, m );
+			const bar = new THREE.BoxGeometry( L - 0.1, 0.02, 0.025 );
+			cb2.add( m2.alu, bar, new THREE.Matrix4().makeRotationY( Math.atan2( - ( bz - az ), bx - ax ) ).setPosition( ( ax + bx ) / 2 + nx * 0.12, Y2 + H2 - 0.16, ( az + bz ) / 2 + nz * 0.12 ) );
+
+		}
+
+		root.add( cb2.build( { name: 'blinds', castShadow: false } ) );
+
+	}
 
 	// ---------- Shift: qora plita, to'sinlar, panellar, spotlar, kabellar ----------
 	const ceil = new THREE.Group();

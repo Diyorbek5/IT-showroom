@@ -142,3 +142,6 @@
 - 2-qavat chap blok (zina chiqishi yonida): dasturchilar uchun 2 qator × 4 o'rin, har birida 2 monitor, akustik to'siq.
 - Ofis — direktor xonasi: yong'oq stol, baland charm kreslo, 2 mehmon kreslosi, TV, gilam, "KUTUBXONA" yozuvli kitob javonlari.
 - Shift: kabellar ikki qator bo'ylab erkin osilgan, ba'zi panellar yonida pastga tushgan halqalar (rasm 24, 25).
+- Mayda buyumlar: stollarda kruzhkalar, bloknot va ruchkalar, noutbuklar, quloqchinlar, telefonlar, kichik o'simliklar, hujjatlar; peshtaxtada gul va qo'ng'iroqcha; majlis stolida suv shishalari.
+- Devorlarda ramkali abstrakt kartinalar (dasturchilar ustida, majlislar zalida); 2-qavat oynalari tepasida rulonli jalyuzi kassetalari.
+- Rang/yorqinlik: 2-qavat uchun oq balans; direktor xonasida yog'och va daraxtlardan qaytgan iliq-yashil tus neytrallashtirilgan.
