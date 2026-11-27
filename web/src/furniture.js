@@ -265,6 +265,8 @@ export function createFurnitureMaterials() {
 	m.frameBlack = new THREE.MeshStandardMaterial( { color: 0x141416, roughness: 0.5, metalness: 0.3 } );
 	m.art = [ 11, 12, 13, 14, 15 ].map( ( sd ) => new THREE.MeshStandardMaterial( { map: artTex( sd ), roughness: 0.85 } ) );
 	m.blind = new THREE.MeshStandardMaterial( { color: 0xf1f1ef, roughness: 0.5 } );
+	m.partGlass = new THREE.MeshPhysicalMaterial( { color: 0xe6eef0, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide } );
+	m.frost = new THREE.MeshStandardMaterial( { color: 0xf4f6f6, roughness: 0.6, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide } );
 	m.drape = new THREE.MeshStandardMaterial( { color: 0xc9cac8, roughness: 1, side: THREE.DoubleSide } ); // och kulrang zig'ir parda
 	m.steel = new THREE.MeshStandardMaterial( { color: 0xb9bcbf, roughness: 0.28, metalness: 1 } );
 	m.greyFront = new THREE.MeshStandardMaterial( { color: 0x6e6f71, roughness: 0.55 } );
@@ -421,6 +423,49 @@ function sofa( b, M, m, len = 2.2, mat = null ) {
 	}
 
 	for ( const s2 of [ - 1, 1 ] ) b.add( SM, new RoundedBoxGeometry( 0.15, 0.36, 0.86, 3, 0.05 ).translate( s2 * ( hw - 0.075 ), 0.48, 0 ), m.clone() );
+
+}
+
+// shiftgacha shisha to'siq (qora ingichka rom, xira xavfsizlik chiziqlari); openings — [t0, t1] (metr, boshidan), eshiksiz o'tish
+function glassWall( b, G, M, x0, z0, x1, z1, y0, h, openings = [] ) {
+
+	const L = Math.hypot( x1 - x0, z1 - z0 ), ang = Math.atan2( - ( z1 - z0 ), x1 - x0 );
+	const m = new THREE.Matrix4().makeRotationY( ang ).setPosition( x0, y0, z0 );
+	const fw = 0.04, oh = 2.25; // rom qalinligi, o'tish joyi balandligi
+	const B = ( u0, u1, v0, v1, mat = M.black ) => b.add( mat, box( u0, u1, v0, v1, - fw / 2, fw / 2 ), m.clone() );
+	const P = ( u0, u1, v0, v1, mat ) => G.add( mat, new THREE.PlaneGeometry( u1 - u0, v1 - v0 ).translate( ( u0 + u1 ) / 2, ( v0 + v1 ) / 2, 0 ), m.clone() );
+	B( 0, L, h - 0.05, h ); // yuqori kanal
+	B( 0, L, 0, 0.05 ); // pastki kanal
+	B( 0, 0.03, 0, h ); B( L - 0.03, L, 0, h );
+	// shisha bo'laklari: ochiq joylar oralig'ida pastdan tepaga, ochiq joy ustida — tepada
+	const segs = [];
+	let u = 0;
+	for ( const [ t0, t1 ] of openings ) {
+
+		segs.push( [ u, t0 ] );
+		B( t0 - 0.03, t0, 0, h ); B( t1, t1 + 0.03, 0, h ); B( t0, t1, oh, oh + 0.05 );
+		P( t0, t1, oh + 0.05, h - 0.05, M.partGlass );
+		u = t1;
+
+	}
+
+	segs.push( [ u, L ] );
+	for ( const [ a0, a1 ] of segs ) {
+
+		if ( a1 - a0 < 0.05 ) continue;
+		P( a0, a1, 0.05, h - 0.05, M.partGlass );
+		const n = Math.max( 1, Math.round( ( a1 - a0 ) / 1.25 ) );
+		for ( let k = 1; k < n; k ++ ) {
+
+			const uu = a0 + ( a1 - a0 ) * k / n;
+			B( uu - 0.012, uu + 0.012, 0, h );
+
+		}
+
+		// xira xavfsizlik chiziqlari (ko'z sathida)
+		for ( const yy of [ 1.05, 1.5 ] ) P( a0 + 0.03, a1 - 0.03, yy, yy + 0.09, M.frost );
+
+	}
 
 }
 
@@ -695,7 +740,7 @@ export function buildFurniture2( M, Y2 ) {
 	plant( b, M, P( 22.9, 9.6, 0 ), 1.4, 6 );
 
 	// ---- dasturchilar joylari (zina chiqishi yonida, chap blok janubi): 2 qator × 4 o'rin ----
-	const dx0 = 8.0, dw = 1.4, dzA = 6.2, dzM = 6.95, dzB = 7.7;
+	const dx0 = 9.45, dw = 1.4, dzA = 6.2, dzM = 6.95, dzB = 7.7; // dasturchilar xonasi: x 9.0…15.66, z 4.95…8.75
 	for ( let i = 0; i < 4; i ++ ) {
 
 		const x0 = dx0 + i * dw, xc = x0 + dw / 2;
@@ -723,8 +768,8 @@ export function buildFurniture2( M, Y2 ) {
 	}
 
 	b.add( M.felt, box( dx0 + 0.02, dx0 + 4 * dw - 0.02, Y2 + 0.75, Y2 + 1.15, dzM - 0.02, dzM + 0.02 ) );
-	plant( b, M, P( 13.95, 8.3, 0 ), 1.5, 7 );
-	plant( b, M, P( 7.6, 8.35, 0 ), 1.3, 8 );
+	plant( b, M, P( 15.25, 5.4, 0 ), 1.5, 7 );
+	plant( b, M, P( 8.7, 8.35, 0 ), 1.3, 8 ); // koridorda
 
 	// ---- direktor xonasi (ofis): yong'oq stol, charm kreslo, 2 mehmon kreslo, TV, kutubxona ----
 	const ox = 3.05, oz = 1.85;
@@ -796,8 +841,8 @@ export function buildFurniture2( M, Y2 ) {
 	phone( b, M, P( ox + 0.25, oz + 0.3, 0.4, Y2 + 0.77 ) );
 	for ( let k = 0; k < 3; k ++ ) b.add( M.cover[ k ], box( ox - 0.38, ox - 0.12, Y2 + 0.77 + k * 0.035, Y2 + 0.802 + k * 0.035, oz + 0.62 - k * 0.01, oz + 0.82 + k * 0.01 ) );
 	// devordagi kartinalar: dasturchilar ustida (janubiy devor), majlislar zali (g'arbiy devor)
-	artwork( b, S, M, P( 9.9, 8.75 - 0.01, Math.PI, Y2 + 1.95 ), M.art[ 0 ], 1.0, 1.25 );
-	artwork( b, S, M, P( 12.3, 8.75 - 0.01, Math.PI, Y2 + 1.95 ), M.art[ 1 ], 1.0, 1.25 );
+	artwork( b, S, M, P( 11.1, 8.75 - 0.01, Math.PI, Y2 + 1.95 ), M.art[ 0 ], 1.0, 1.25 );
+	artwork( b, S, M, P( 13.5, 8.75 - 0.01, Math.PI, Y2 + 1.95 ), M.art[ 1 ], 1.0, 1.25 );
 	artwork( b, S, M, P( 16.01, 12.2, Math.PI / 2, Y2 + 1.75 ), M.art[ 2 ], 0.9, 1.15 );
 	artwork( b, S, M, P( 16.01, 14.4, Math.PI / 2, Y2 + 1.75 ), M.art[ 3 ], 0.9, 1.15 );
 	artwork( b, S, M, P( 23.35 - 0.01, 12.0, - Math.PI / 2, Y2 + 1.75 ), M.art[ 4 ], 1.4, 0.95 );
@@ -849,9 +894,37 @@ export function buildFurniture2( M, Y2 ) {
 	b.add( M.black, beam( V( lx + 1.45, Y2 + 0.02, lz + 0.4 ), V( lx + 1.45, Y2 + 1.55, lz + 0.4 ), 0.012, 0.012, true, 8 ) );
 	b.add( M.paper, new THREE.CylinderGeometry( 0.17, 0.2, 0.28, 24, 1, true ).translate( lx + 1.45, Y2 + 1.6, lz + 0.4 ) );
 
+	// ---- shisha to'siqlar bilan xonalarga ajratish (eshiksiz o'tish joylari) ----
+	const Gg = new Batch();
+	const H2p = 4.0;
+	// dasturchilar xonasi: shimoliy to'siq (z 4.95, o'tish x 8.0…9.0), g'arbiy to'siq (koridor bilan, x 7.9), sharqiy to'siq (qanot bilan, x 15.66)
+	glassWall( b, Gg, M, 9.0, 4.95, 15.37, 4.95, Y2, H2p, [ [ 0.15, 1.15 ] ] );
+	glassWall( b, Gg, M, 9.0, 4.95, 9.0, 8.75, Y2, H2p );
+	glassWall( b, Gg, M, 15.66, 4.56, 15.66, 8.75, Y2, H2p );
+	// majlislar zali: qanot bo'ylab ko'ndalang to'siq (z 7.6), o'tish g'arb chetida
+	glassWall( b, Gg, M, 15.68, 7.6, 23.35, 7.6, Y2, H2p, [ [ 0.35, 1.45 ] ] );
+	// oshxona / qahva joyi: qanotning shimoli-sharq burchagi (x 20.3…23.35, z 0…4.9), o'tish janub tomonda
+	glassWall( b, Gg, M, 20.3, 0.0, 20.3, 4.9, Y2, H2p );
+	glassWall( b, Gg, M, 20.3, 4.9, 23.35, 4.9, Y2, H2p, [ [ 0.3, 1.4 ] ] );
+	// qahva uchun baland stol va 2 ta bar stul
+	const hx = 21.45, hz = 2.3;
+	b.add( M.black, new THREE.CylinderGeometry( 0.2, 0.22, 0.02, 24 ).translate( hx, Y2 + 0.01, hz ) );
+	b.add( M.black, beam( V( hx, Y2, hz ), V( hx, Y2 + 1.04, hz ), 0.03, 0.03, true, 10 ) );
+	b.add( M.walnut, new THREE.CylinderGeometry( 0.34, 0.34, 0.035, 32 ).translate( hx, Y2 + 1.06, hz ) );
+	for ( const dz of [ - 0.55, 0.55 ] ) {
+
+		b.add( M.black, new THREE.CylinderGeometry( 0.17, 0.19, 0.02, 20 ).translate( hx, Y2 + 0.01, hz + dz ) );
+		b.add( M.chrome, beam( V( hx, Y2, hz + dz ), V( hx, Y2 + 0.72, hz + dz ), 0.02, 0.02, true, 8 ) );
+		b.add( M.chrome, new THREE.TorusGeometry( 0.15, 0.008, 6, 20 ).rotateX( Math.PI / 2 ).translate( hx, Y2 + 0.28, hz + dz ) );
+		b.add( M.cognac, new RoundedBoxGeometry( 0.38, 0.06, 0.38, 3, 0.025 ).translate( hx, Y2 + 0.76, hz + dz ) );
+
+	}
+
+	mug( b, M, P( hx + 0.1, hz - 0.08, 0.5, Y2 + 1.078 ), 1 );
+
 	const g = new THREE.Group();
 	g.name = 'furniture-2';
-	g.add( b.build( { name: 'furn2' } ), S.build( { name: 'furn2-screens', uv: false, castShadow: false } ), T.build( { name: 'furn2-soft', castShadow: false } ), U.build( { name: 'furn2-pendant' } ), libSign );
+	g.add( b.build( { name: 'furn2' } ), S.build( { name: 'furn2-screens', uv: false, castShadow: false } ), T.build( { name: 'furn2-soft', castShadow: false } ), U.build( { name: 'furn2-pendant' } ), Gg.build( { name: 'furn2-glass', uv: false, castShadow: false, receiveShadow: false } ), libSign );
 	g.userData.mats = [ libMat, lineLed ];
 	return g;
 

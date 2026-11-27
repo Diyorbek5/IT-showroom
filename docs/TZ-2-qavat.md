@@ -155,3 +155,9 @@
 - O'lchamlar sayt ochilganda ko'rinmaydi ("O'lchamlar" tugmasi bilan yoqiladi).
 - Direktor xonasi: shimoliy oyna oldida konyak charm divan (1.7 m), yonida yong'oq-latun stolcha va kichik o'simlik; mehmon kreslolari biroz janubga surildi.
 - Majlislar zali (derazasiz): TV devorining ikki burchagida va sharqiy devorda (pilyastrlar orasida) yig'ilgan och kulrang pardalar, qora relslar — dekorativ/akustik.
+
+## 18. Shisha to'siqlar bilan xonalarga ajratish (eshiksiz)
+- Shiftgacha shisha to'siqlar: qora ingichka rom (yuqori/pastki kanal, ~1.25 m da tik profillar), ko'z sathida ikki xira xavfsizlik chizig'i; o'tish joylari 1.0–1.1 m, ustida shisha transom.
+- Dasturchilar xonasi: x 9.0…15.66, z 4.95…8.75 (kirish shimoliy to'siqda, x 9.15…10.15). Zinadan zalga koridor x 6.8…9.0 — ustun yonidan 1.1 m o'tish qoladi. Stollar sharqqa surildi (x 9.45…15.05).
+- Majlislar zali: qanot bo'ylab to'siq z = 7.6, kirish g'arb chetida (x 16.0…17.1).
+- Oshxona/qahva joyi: x 20.3…23.35, z 0…4.9 (kirish janubda, x 20.6…21.7); ichida baland stol va 2 bar stul.
