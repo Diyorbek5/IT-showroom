@@ -599,6 +599,22 @@ export function buildFurniture1( M ) {
 	b.add( M.brass, new THREE.CylinderGeometry( 0.06, 0.06, 0.01, 24 ).translate( cx0 + 0.21, 1.105, cz1 - 0.5 ) ); // qo'ng'iroqcha
 	b.add( M.brass, new THREE.SphereGeometry( 0.045, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2 ).translate( cx0 + 0.21, 1.11, cz1 - 0.5 ) );
 
+	// ---- pardalar: 1-qavat vitrinalari yonlarida yig'ilgan holda (kirish eshiklarini to'smaydi) ----
+	{
+
+		const top = 3.6, dh = top - 0.08;
+		b.add( M.black, box( 0.78, 7.27, top - 0.05, top - 0.03, 0.22, 0.244 ) ); // shimoliy vitrina relsi
+		drape( b, M, P( 1.0, 0.18, 0, 0.02 ), 0.44, dh, 41 );
+		drape( b, M, P( 7.05, 0.18, 0, 0.02 ), 0.44, dh, 42 );
+		for ( const [ z0, z1, zs ] of [ [ 0.55, 3.66, [ 0.78, 3.44 ] ], [ 4.2, 8.73, [ 4.42, 8.5 ] ] ] ) {
+
+			b.add( M.black, box( 0.22, 0.244, top - 0.05, top - 0.03, z0, z1 ) ); // g'arbiy vitrina relsi
+			zs.forEach( ( z, i ) => drape( b, M, P( 0.18, z, Math.PI / 2, 0.02 ), 0.42, dh, 43 + i + z0 ) );
+
+		}
+
+	}
+
 	// ---- IT showroom namoyish stoli (g'arbiy kirishlar oralig'ida, o'tish yo'lidan chetda) ----
 	const sx = 1.85, sz = 5.1;
 	b.add( M.white, box( sx - 0.8, sx + 0.8, 0.86, 0.9, sz - 0.4, sz + 0.4 ) );

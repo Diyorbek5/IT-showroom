@@ -107,3 +107,4 @@ Diagnostika uchun URL parametrlari: `?q=low` (kuchsiz GPU), `?view=zina`, `?exp=
 - Shimol: kulrang plitkali hovli (13 m), qo'shni binoning gofrirovka qilingan kulrang devori (4.4 m), devorda sharqdan g'arbga ko'tariladigan tashqi metall zina, ikki eshik va qizil o't o'chirish qutisi; devor ustida yashil qurilish to'ri (to'siq), uzoqda ko'p qavatli uylar.
 - G'arb: piyodalar yo'lagi, bordyur, binoga burni bilan turgan mashinalar (parkovka chiziqlari bilan), ko'cha; narida — HDRI daraxtlari.
 - Faqat bino ichidan ko'rinadi; tashqaridan (maket) — oddiy kulrang maydon. Materiallar yoritilmaydigan (soya-yorug'lik vertex rangda), GI/probe'larga ta'sir qilmaydi.
+- 1-qavat vitrinalari: shimoliy va g'arbiy vitrinalar yonlarida yig'ilgan pardalar (kirish eshiklarini to'smaydi), qora shift relsi.
